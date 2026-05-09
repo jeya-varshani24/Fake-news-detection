@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Verify OTP</title>
+  <style>
+    body {
+      background:#0d1117;
+      color:white;
+      font-family:Arial;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+    }
+    .box {
+      background:#161b22;
+      padding:30px;
+      border-radius:10px;
+      width:350px;
+      text-align:center;
+    }
+    input{
+      width:100%;padding:10px;margin:10px 0;border-radius:6px;border:none;
+      text-align:center;font-size:20px;letter-spacing:5px;
+    }
+    button{
+      width:100%;padding:10px;background:#00f5ff;color:black;font-weight:bold;border:none;border-radius:6px;cursor:pointer;
+    }
+    .error{color:#ff4d4d;margin-bottom:10px;}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Enter OTP</h2>
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <input type="text" name="otp" maxlength="6" placeholder="6-digit OTP" required>
+      <button type="submit">Verify</button>
+    </form>
+  </div>
+</body>
+</html>

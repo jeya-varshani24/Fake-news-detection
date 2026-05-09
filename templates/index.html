@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fake News Detector — Ultra Meter</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <style>
+    :root{
+      --bg:#05060a;
+      --panel:#071226;
+      --accent1:#00f5ff;
+      --accent2:#7c3aed;
+      --glow: 0 8px 30px rgba(124,58,237,0.12);
+      --neon: 0 0 12px rgba(0,245,255,0.35), 0 0 30px rgba(124,58,237,0.18);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background: radial-gradient(900px 600px at 10% 10%, rgba(124,58,237,0.07), transparent 8%),
+                  radial-gradient(700px 400px at 90% 90%, rgba(0,245,255,0.03), transparent 6%),
+                  var(--bg);
+      color:#eef2ff;
+      display:flex;
+      justify-content:center;
+      padding:36px 16px;
+    }
+
+    .card{
+      width:100%;
+      max-width:980px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;
+      padding:24px;
+      box-shadow: 0 12px 50px rgba(2,6,23,0.7), var(--glow);
+      border: 1px solid rgba(255,255,255,0.03);
+      position:relative;
+    }
+
+    .header{
+      display:flex; gap:16px; justify-content:space-between;
+    }
+    .title{ display:flex; gap:12px; }
+    .logo{
+      width:56px;height:56px;border-radius:12px;
+      background: linear-gradient(135deg,var(--accent1),var(--accent2));
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;color:#001;
+      box-shadow: var(--neon);
+    }
+    h1{ margin:0; font-size:20px; color:#e6f7ff; }
+
+    .layout{
+      display:grid;
+      grid-template-columns: 1fr 380px;
+      gap:22px;
+      margin-top:20px;
+    }
+
+    textarea{
+      width:100%; min-height:200px;
+      background:rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.04);
+      color:#e6eef8; padding:14px; border-radius:12px;
+      font-size:14px; outline:none;
+    }
+
+    .controls{ display:flex; gap:12px; }
+    .btn{
+      background: linear-gradient(90deg,var(--accent1),var(--accent2));
+      color:#001; padding:12px 18px; border-radius:10px; border:none;
+      cursor:pointer; font-weight:700;
+    }
+    .btn.secondary{
+      background:transparent; color:#bcd1ff;
+      border:1px solid rgba(255,255,255,0.05);
+    }
+
+    /* ==================== FIXED FULL VISIBLE GAUGE ==================== */
+
+    .panel{
+      padding:18px; border-radius:12px;
+      background:rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.04);
+      text-align:center;
+    }
+
+    .gauge-wrap{
+      position:relative;
+      width:320px;height:320px;
+      margin:auto;
+      display:grid;place-items:center;
+    }
+
+    /* visible colored ring */
+    .arc{
+      position:absolute;
+      width:260px;height:260px;
+      border-radius:50%;
+      background: conic-gradient(
+        #22c55e 0deg,
+        #22c55e 80deg,
+        #facc15 140deg,
+        #fb923c 200deg,
+        #ef4444 260deg,
+        #22c55e 360deg
+      );
+      box-shadow:0 0 30px rgba(0,0,0,0.4);
+    }
+
+    .arc::after{
+      content:"";
+      position:absolute; inset:35px;
+      background:#071226;
+      border-radius:50%;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+    }
+
+    .dial{
+      width:220px;height:220px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.03);
+      display:grid; place-items:center;
+      position:relative; z-index:2;
+      border:1px solid rgba(255,255,255,0.05);
+    }
+
+    .ticks{ position:absolute; width:320px; height:320px; z-index:3 }
+
+    .needle{
+      position:absolute;
+      width:6px;height:120px;
+      background:white;
+      border-radius:5px;
+      left:50%;top:50%;
+      transform-origin:50% 85%;
+      transform:translate(-50%,-10%) rotate(0deg);
+      box-shadow:0 0 18px rgba(0,245,255,0.9);
+      transition: transform 1.2s cubic-bezier(.2,.85,.25,1);
+      z-index:5;
+    }
+    .needle-tail{
+      position:absolute; left:50%;top:50%;
+      transform:translate(-50%,-10%);
+      width:12px;height:40px;border-radius:20px;
+      background:rgba(0,0,0,0.5);
+      z-index:4;
+    }
+
+    .center-cap{
+      width:32px;height:32px;
+      border-radius:50%;
+      background:white;
+      position:absolute; left:50%;top:50%;
+      transform:translate(-50%,-50%);
+      z-index:6;
+      box-shadow:0 0 20px white;
+    }
+
+    .status{ margin-top:10px; font-size:20px; font-weight:700; }
+    .confidence{ font-size:15px; margin-top:4px; opacity:0.8; }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+
+    <div class="header">
+      <div class="title">
+        <div class="logo">FN</div>
+        <div>
+          <h1>Fake News Detector</h1>
+          <p style="opacity:0.7;font-size:13px;margin:2px 0;">360° Real–Fake Meter with Voice Output</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+
+      <!-- LEFT SIDE -->
+      <form method="POST">
+        <textarea name="article_text" placeholder="Paste article/news text here..."></textarea>
+
+        <div class="controls">
+          <button class="btn" type="submit">Analyze</button>
+          <button type="button" id="demoFake" class="btn secondary">Demo Fake</button>
+          <button type="button" id="demoReal" class="btn secondary">Demo Real</button>
+        </div>
+      </form>
+
+      <!-- RIGHT SIDE -->
+      <div class="panel">
+
+        <div class="gauge-wrap">
+
+          <div class="arc"></div>
+
+          <div class="dial">
+            <svg class="ticks" viewBox="0 0 320 320"></svg>
+            <div id="needle" class="needle"></div>
+            <div class="needle-tail"></div>
+            <div class="center-cap"></div>
+          </div>
+
+        </div>
+
+        <div class="status" id="statusText">Awaiting analysis</div>
+        <div class="confidence" id="confidenceText">Confidence: —</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Flask Data -->
+  {% if result %}
+  <script>
+    const prob = Number({{ result.probability|tojson }});
+  </script>
+  {% else %}
+  <script> const prob = null; </script>
+  {% endif %}
+
+  <script>
+    const needle = document.getElementById("needle");
+    const statusText = document.getElementById("statusText");
+    const confText = document.getElementById("confidenceText");
+
+    // convert 0–1 probability → 360° meter angle
+    function probToAngle(p){
+      return -180 + p*360;
+    }
+
+    function moveNeedle(p){
+      const angle = probToAngle(p);
+      needle.style.transform = `translate(-50%,-10%) rotate(${angle}deg)`;
+
+      const percent = Math.round(p*100);
+
+      let label = "MIXED";
+      if(p >= 0.55) label = "FAKE";
+      else if(p <= 0.45) label = "REAL";
+
+      statusText.textContent = label;
+      confText.textContent = `Confidence: ${percent}%`;
+
+      speak(label, percent);
+    }
+
+    function speak(label, percent){
+      if(!("speechSynthesis" in window)) return;
+
+      let msg = "";
+      if(label === "FAKE") msg = `Warning! This article is likely fake with ${percent} percent confidence.`;
+      else if(label === "REAL") msg = `This article appears real with ${percent} percent confidence.`;
+      else msg = `The model is uncertain with ${percent} percent confidence.`;
+
+      const u = new SpeechSynthesisUtterance(msg);
+      u.pitch = 1; u.rate = 1;
+      speechSynthesis.speak(u);
+    }
+
+    // DEMO buttons
+    document.getElementById("demoFake").onclick = ()=>moveNeedle(0.92);
+    document.getElementById("demoReal").onclick = ()=>moveNeedle(0.11);
+
+    // auto-run from Flask
+    if(prob !== null){
+      setTimeout(()=>moveNeedle(prob), 300);
+    }
+  </script>
+
+</body>
+</html>

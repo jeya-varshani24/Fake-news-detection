@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login - Fake News Detector</title>
+  <style>
+    body {
+      background:#0d1117;
+      color:white;
+      font-family:Arial;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+    }
+    .box {
+      background:#161b22;
+      padding:30px;
+      border-radius:10px;
+      width:350px;
+      text-align:center;
+    }
+    input{
+      width:100%;padding:10px;margin:10px 0;border-radius:6px;border:none;
+    }
+    button{
+      width:100%;padding:10px;background:#00c8ff;color:black;font-weight:bold;border:none;border-radius:6px;cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Email Login</h2>
+    <form method="POST">
+      <input type="email" name="email" placeholder="Enter your email" required>
+      <button type="submit">Send OTP</button>
+    </form>
+  </div>
+</body>
+</html>
